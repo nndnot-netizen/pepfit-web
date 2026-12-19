@@ -17,7 +17,7 @@ def dest(link,base):
  t=ROOT/u.path.lstrip('/') if u.path.startswith('/') else base.parent/u.path
  if t.is_dir():t=t/'index.html'
  return t
-required_routes=('privacy','terms','methodology','medical-disclaimer')
+required_routes=('privacy','terms','methodology','medical-disclaimer','ai-usage')
 for route in required_routes:
  assert (ROOT/route/'index.html').is_file(), f'Missing required page: {route}'
 pages=list(ROOT.rglob('index.html'))
