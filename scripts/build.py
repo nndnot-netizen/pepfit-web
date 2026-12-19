@@ -14,7 +14,7 @@ def url(v):
 def email(v): return bool(re.fullmatch(r'[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+',v))
 for key in ('appStoreUrl','googlePlayUrl'):
     if config[key] and not url(config[key]): raise SystemExit(f'{key}: HTTPS required')
-fields={'[PUBLICATION DATE]':'effectiveDate','[LEGAL OPERATOR NAME]':'legalOperator','[PUBLIC BUSINESS ADDRESS]':'publicBusinessAddress','[PRIVACY CONTACT NAME OR ROLE]':'privacyContactRole','[MONITORED PRIVACY EMAIL]':'privacyEmail','[MONITORED SUPPORT EMAIL]':'supportEmail','[OPERATOR JURISDICTION]':'jurisdiction','[CONFIRMED MANAGED BACKUP AND LOG RETENTION PERIODS]':'managedBackupRetention','[CONFIRMED SUPPORT AND SECURITY LOG RETENTION SCHEDULE]':'supportRetention','[CONFIRM NONE OR LIST SPECIFIC AFFILIATES]':'affiliateDisclosure','[CONFIRMED DATABASE HOSTING REGION]':'databaseRegion'}
+fields={'[LEGAL OPERATOR NAME]':'legalOperator','[PUBLIC BUSINESS ADDRESS]':'publicBusinessAddress','[PRIVACY CONTACT NAME OR ROLE]':'privacyContactRole','[MONITORED PRIVACY EMAIL]':'privacyEmail','[MONITORED SUPPORT EMAIL]':'supportEmail','[OPERATOR JURISDICTION]':'jurisdiction','[CONFIRMED MANAGED BACKUP AND LOG RETENTION PERIODS]':'managedBackupRetention','[CONFIRMED SUPPORT AND SECURITY LOG RETENTION SCHEDULE]':'supportRetention','[CONFIRM NONE OR LIST SPECIFIC AFFILIATES]':'affiliateDisclosure','[CONFIRMED DATABASE HOSTING REGION]':'databaseRegion'}
 missing=[v for v in fields.values() if not config.get(v)]
 if config.get('addressOmissionApproved') and not config.get('publicBusinessAddress'):
     missing.remove('publicBusinessAddress')
@@ -79,8 +79,6 @@ for filename,(route,title) in legal_pages.items():
         # An omission must be expressly approved following the jurisdiction review.
         body=re.sub(r', (?:of )?<span class="placeholder">\[PUBLIC BUSINESS ADDRESS\]</span>', '', body)
     if approved:
-        body=re.sub(r'<aside class="draft">[\s\S]*?</aside>','',body)
-        body=re.sub(r' · Draft updated [^<]+', '', body)
         body=body.replace('The initial release is planned without', 'PepFit does not include')
         body=body.replace('The initial release does not', 'PepFit does not currently')
         body=body.replace('Preferences and any separate earlier development database are not affected by this reset.', 'Preferences and data outside the current database are not affected by this reset.')
