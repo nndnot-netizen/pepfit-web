@@ -2,6 +2,7 @@ from pathlib import Path
 from html import escape
 from urllib.parse import urlparse, quote
 import json, re, shutil, argparse
+from datetime import date
 ROOT=Path(__file__).resolve().parents[1]
 config=json.loads((ROOT/'site-config.json').read_text())
 parser=argparse.ArgumentParser()
@@ -19,6 +20,10 @@ missing=[v for v in fields.values() if not config.get(v)]
 if config.get('addressOmissionApproved') and not config.get('publicBusinessAddress'):
     missing.remove('publicBusinessAddress')
 if not config.get('releaseDataFlowsVerified'): missing.append('releaseDataFlowsVerified')
+if not config.get('effectiveDate'): missing.append('effectiveDate')
+else:
+    try: date.fromisoformat(config['effectiveDate'])
+    except ValueError: raise SystemExit('effectiveDate: use YYYY-MM-DD')
 for k in ['supportEmail','privacyEmail']:
     if config[k] and not email(config[k]): raise SystemExit(f'{k}: invalid email')
 if args.production and (missing or not config['legalApproved']):
@@ -45,7 +50,7 @@ faq=[
 ("Does PepFit sell peptides?", "No. PepFit is a record-keeping app. It does not sell, supply or recommend peptides, GLP-1 medications or other compounds."),
 ("Does PepFit provide medical advice?","No. PepFit helps organize your own information. It is not intended to diagnose, prescribe or recommend treatment, or replace professional advice."),
 ("Can I import data from Apple Health or Health Connect?","PepFit does not currently integrate Apple Health or Health Connect. You can enter records manually."),
-("Can I back up my records?", "Optional cloud backup and sync, where available, require a verified Pro account and your explicit consent. Original photographs, scanned files, AI chat archives and native health imports are excluded. See the Privacy Policy for details."),
+("Can I back up my records?", "Optional cloud backup and sync, where available, require a verified Pro account and your explicit consent. Original photos, lab reports, PDFs, thumbnails and AI chat archives are excluded. Selected meal or report images may be sent separately for AI analysis with consent; reviewed values may sync only if you enable backup. See the Privacy Policy for details."),
 ("What do the estimation graphs show?", "For supported routes, the app displays a model-derived estimate, not a measured blood concentration. Dashed rising guides in the nominal estimate are visual only. The Sources & Methodology page explains the assumptions and limitations."),
 ("What is PepFit Pro?", "Where offered through the app store, Pro adds AI chat about peptide and lab terms, AI meal photo estimates, AI lab report reading and optional cloud backup and sync. See the AI usage page for monthly allowances. Prices and availability are provided by the store."),
 ("How do I delete my account?",'Use Settings or our <a href="/delete-account/">external account-deletion page</a>. Deleting an online account does not automatically erase records stored locally on your device.')]
@@ -78,6 +83,12 @@ for filename,(route,title) in legal_pages.items():
     if config.get('addressOmissionApproved') and not config.get('publicBusinessAddress'):
         # An omission must be expressly approved following the jurisdiction review.
         body=re.sub(r', (?:of )?<span class="placeholder">\[PUBLIC BUSINESS ADDRESS\]</span>', '', body)
+    if route in ('/privacy/','/terms/','/consumer-health-privacy/'):
+        if approved:
+            notice=f'<p class="meta">Effective date: {text(config["effectiveDate"])}</p>'
+        else:
+            notice='<p class="meta">Review draft — not effective yet.</p>'
+        body=re.sub(r'(</h1>)', lambda m: m.group(1)+notice, body, count=1)
     if approved:
         body=body.replace('The initial release is planned without', 'PepFit does not include')
         body=body.replace('The initial release does not', 'PepFit does not currently')
